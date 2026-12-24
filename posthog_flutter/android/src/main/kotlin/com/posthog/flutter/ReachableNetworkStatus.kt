@@ -45,8 +45,10 @@ internal class ReachableNetworkStatus(
     override fun unregister() = system.unregister()
 
     // The SDK fills storagePrefix in during setup, so it is read on every check.
-    private fun hasQueuedEvents(): Boolean =
-        config.storagePrefix?.let { !File(it, config.projectToken).list().isNullOrEmpty() } ?: false
+    private fun hasQueuedEvents(): Boolean {
+        val queue = File(config.storagePrefix ?: return false, config.projectToken)
+        return !queue.list().isNullOrEmpty()
+    }
 
     private fun isAnswerFresh(): Boolean = answeredAt?.let { System.nanoTime() - it < FRESH_NANOS } ?: false
 
