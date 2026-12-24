@@ -69,7 +69,9 @@ android {
         testImplementation 'com.squareup.okhttp3:okhttp:4.12.0'
         testRuntimeOnly 'org.junit.vintage:junit-vintage-engine:5.10.1'
         // close() keeps the queue by swapping the config's network status, which relies on
-        // how the SDK queue checks it. Bump together with PosthogFlutterPluginCloseTest.
+        // how the SDK queue checks it. ReachableNetworkStatus relies on the same check and on the
+        // queue thread name. Bump together with PosthogFlutterPluginCloseTest and
+        // ReachableNetworkStatusTest.
         implementation('com.posthog:posthog-android') { version { strictly '3.73.1' } }
         implementation('com.posthog:posthog') { version { strictly '6.47.7' } }
     }
