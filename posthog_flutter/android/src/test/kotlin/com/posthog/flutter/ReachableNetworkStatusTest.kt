@@ -58,9 +58,12 @@ internal class ReachableNetworkStatusTest {
 
         isHostOpen = true
         hostOpened.countDown()
-        PostHog.flush()
 
-        waitUntil { queuedFiles().isEmpty() }
+        // The SDK drops a flush that overlaps another one, so keep asking like its timer does.
+        waitUntil {
+            PostHog.flush()
+            queuedFiles().isEmpty()
+        }
         assertEquals(1, batches.get())
     }
 
@@ -77,6 +80,16 @@ internal class ReachableNetworkStatusTest {
         assertFalse(isConnectedOnQueueThread(status), "offline")
 
         assertEquals(0, questions.get())
+    }
+
+    @Test
+    fun close_removesSystemSubscription() {
+        PostHog.setup(config())
+        assertTrue(system.isSubscribed)
+
+        PostHog.close()
+
+        assertFalse(system.isSubscribed)
     }
 
     private fun leaveEventFromPreviousLaunch() {
@@ -140,13 +153,19 @@ internal class ReachableNetworkStatusTest {
         @Volatile
         var hasNetwork = true
 
+        @Volatile
+        var isSubscribed = false
+
         override fun isConnected() = hasNetwork
 
         override fun register(callback: () -> Unit) {
+            isSubscribed = true
             if (hasNetwork) callback()
         }
 
-        override fun unregister() = Unit
+        override fun unregister() {
+            isSubscribed = false
+        }
     }
 
     private companion object {
