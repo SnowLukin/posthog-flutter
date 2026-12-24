@@ -815,6 +815,7 @@ class PosthogFlutterPlugin :
                     }
             }
 
+        config.networkStatus = ReachableNetworkStatus(SystemNetworkStatus.create(applicationContext), config)
         lastBuiltConfig = config
         PostHogAndroid.setup(applicationContext, config)
         postHogConfig = config

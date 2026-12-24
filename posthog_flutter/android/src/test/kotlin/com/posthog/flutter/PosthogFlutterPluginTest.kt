@@ -104,6 +104,18 @@ internal class PosthogFlutterPluginTest {
     }
 
     @Test
+    fun setup_guardsQueueBeforeSdkStarts() {
+        val plugin = PosthogFlutterPlugin()
+        attach(plugin, Mockito.mock(BinaryMessenger::class.java))
+        plugin.onMethodCall(
+            MethodCall("setup", mapOf("projectToken" to "test-token")),
+            Mockito.mock(MethodChannel.Result::class.java),
+        )
+        // lastBuiltConfig is recorded right before PostHogAndroid.setup.
+        assertTrue(assertNotNull(plugin.lastBuiltConfig).networkStatus is ReachableNetworkStatus)
+    }
+
+    @Test
     fun setup_captureTouches_defaultsToTrue() {
         val plugin = PosthogFlutterPlugin()
         attach(plugin, Mockito.mock(BinaryMessenger::class.java))
